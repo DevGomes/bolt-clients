@@ -1,0 +1,394 @@
+openapi: 3.0.4
+info:
+  title: Gerenciador de Clientes - OpenAPI 3.0.4
+  description: |-
+    CRUD de Gerenciador de Clientes com Unidades Consumidoras.
+  contact:
+    email: onerbbreno@gmail.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.0
+
+servers:
+  - url: /api
+    description: Servidor local
+
+tags:
+  - name: client
+    description: CRUD para gerenciar clientes
+
+paths:
+  /client:
+    get:
+      tags:
+        - client
+      summary: Lista todos os clientes
+      description: Retorna uma lista de todos os clientes cadastrados.
+      operationId: listClients
+      responses:
+        '200':
+          description: Operação realizada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientResponse'
+        default:
+          description: Erro inesperado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - client
+      summary: Cria um novo cliente
+      description: Adiciona um novo cliente.
+      operationId: createClient
+      requestBody:
+        description: Dados do novo cliente
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+        required: true
+      responses:
+        '201':
+          description: Cliente criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponse'
+        '400':
+          description: Dados inválidos fornecidos
+        '422':
+          description: Exceção de validação
+        default:
+          description: Erro inesperado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /client/{id}:
+    get:
+      tags:
+        - client
+      summary: Busca cliente por ID
+      description: Retorna um único cliente pelo seu ID.
+      operationId: getClientById
+      parameters:
+        - name: id
+          in: path
+          description: ID do cliente a ser buscado
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Operação realizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponse'
+        '400':
+          description: ID fornecido inválido
+        '404':
+          description: Cliente não encontrado
+        default:
+          description: Erro inesperado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - client
+      summary: Atualiza um cliente
+      description: Atualiza um cliente existente pelo seu ID.
+      operationId: updateClient
+      parameters:
+        - name: id
+          in: path
+          description: ID do cliente a ser atualizado
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: Dados atualizados do cliente
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+        required: true
+      responses:
+        '200':
+          description: Cliente atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponse'
+        '400':
+          description: ID fornecido inválido
+        '404':
+          description: Cliente não encontrado
+        '422':
+          description: Exceção de validação
+        default:
+          description: Erro inesperado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - client
+      summary: Remove um cliente
+      description: Remove um cliente pelo seu ID.
+      operationId: deleteClient
+      parameters:
+        - name: id
+          in: path
+          description: ID do cliente a ser removido
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Cliente removido com sucesso
+        '400':
+          description: ID fornecido inválido
+        '404':
+          description: Cliente não encontrado
+        default:
+          description: Erro inesperado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /client/last20:
+    get:
+      tags:
+        - client
+      summary: Lista os últimos 20 clientes
+      description: Retorna os últimos 20 clientes cadastrados em ordem decrescente de criação.
+      operationId: listLast20Clients
+      responses:
+        '200':
+          description: Operação realizada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientResponse'
+        default:
+          description: Erro inesperado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+
+    ClientRequest:
+      type: object
+      required:
+        - nome
+        - documento
+        - ativo
+        - endereco
+        - unidadesConsumidoras
+      properties:
+        nome:
+          type: string
+          description: Nome completo do cliente
+          example: João da Silva
+        documento:
+          type: string
+          description: CPF ou CNPJ do cliente
+          example: '123.456.789-00'
+        ativo:
+          type: boolean
+          description: Indica se o cliente está ativo
+          example: true
+        endereco:
+          $ref: '#/components/schemas/EnderecoRequest'
+        unidadesConsumidoras:
+          type: array
+          description: Lista de unidades consumidoras do cliente (mínimo 1)
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/UnidadeConsumidoraRequest'
+
+    ClientResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único do cliente
+          example: 1
+        nome:
+          type: string
+          description: Nome completo do cliente
+          example: João da Silva
+        documento:
+          type: string
+          description: CPF ou CNPJ do cliente
+          example: '123.456.789-00'
+        ativo:
+          type: boolean
+          description: Indica se o cliente está ativo
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          description: Data e hora de criação do registro
+          example: '2024-01-15T10:30:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          description: Data e hora da última atualização do registro
+          example: '2024-06-01T15:45:00Z'
+        endereco:
+          $ref: '#/components/schemas/EnderecoResponse'
+        unidadesConsumidoras:
+          type: array
+          description: Lista de unidades consumidoras do cliente
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/UnidadeConsumidoraResponse'
+
+    EnderecoRequest:
+      type: object
+      required:
+        - endereco
+        - numero
+        - cep
+      properties:
+        endereco:
+          type: string
+          description: Logradouro do endereço
+          example: Rua das Flores
+        numero:
+          type: string
+          description: Número do endereço
+          example: '123'
+        cep:
+          type: string
+          description: CEP do endereço
+          example: '89010-000'
+        complemento:
+          type: string
+          description: Complemento do endereço
+          example: Apto 42
+          nullable: true
+        cidade:
+          type: string
+          description: Cidade do endereço
+          example: 'Blumenau'
+        uf:
+          type: string
+          description: UF do endereço
+          example: 'SC'
+
+    EnderecoResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único do endereço
+          example: 1
+        endereco:
+          type: string
+          description: Logradouro do endereço
+          example: Rua das Flores
+        numero:
+          type: string
+          description: Número do endereço
+          example: '123'
+        cep:
+          type: string
+          description: CEP do endereço
+          example: '89010-000'
+        complemento:
+          type: string
+          description: Complemento do endereço
+          example: Apto 42
+          nullable: true
+        cidade:
+          type: string
+          description: Cidade do endereço
+          example: 'Blumenau'
+        uf:
+          type: string
+          description: UF do endereço
+          example: 'SC'
+
+    UnidadeConsumidoraRequest:
+      type: object
+      required:
+        - nomeUnidade
+        - codigoUnidade
+        - endereco
+      properties:
+        nomeUnidade:
+          type: string
+          description: Nome da unidade consumidora
+          example: Unidade Centro
+        codigoUnidade:
+          type: integer
+          format: int64
+          description: Código identificador da unidade consumidora
+          example: 988784
+        endereco:
+          $ref: '#/components/schemas/EnderecoRequest'
+
+    UnidadeConsumidoraResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único da unidade consumidora
+          example: 1
+        nomeUnidade:
+          type: string
+          description: Nome da unidade consumidora
+          example: Unidade Centro
+        codigoUnidade:
+          type: string
+          description: Código identificador da unidade consumidora
+          example: UC-001
+        endereco:
+          $ref: '#/components/schemas/EnderecoResponse'
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: Código do erro HTTP
+          example: 404
+        message:
+          type: string
+          description: Mensagem descritiva do erro
+          example: Cliente não encontrado
+        timestamp:
+          type: string
+          format: date-time
+          description: Momento em que o erro ocorreu
+          example: '2024-06-01T10:30:00Z'
